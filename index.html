@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AETHER - Desain Tingkat Dewa</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+        :root {
+            --primary: #8a2be2;
+            --secondary: #00ffff;
+            --tertiary: #ff00ff;
+            --bg-color: #050505;
+            --text-main: #ffffff;
+            --text-muted: #a0a0a0;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            min-height: 100vh;
+            selection-background: var(--primary);
+            selection-color: white;
+        }
+
+        ::selection {
+            background: rgba(138, 43, 226, 0.3);
+            color: white;
+        }
+
+        /* Abstract Background Elements */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(90px);
+            z-index: -1;
+            opacity: 0.5;
+            animation: float 15s infinite alternate ease-in-out;
+            will-change: transform;
+        }
+
+        .blob-1 {
+            width: 50vw;
+            height: 50vw;
+            max-width: 600px;
+            max-height: 600px;
+            background: linear-gradient(135deg, var(--primary), var(--tertiary));
+            top: -10%;
+            left: -10%;
+        }
+
+        .blob-2 {
+            width: 40vw;
+            height: 40vw;
+            max-width: 500px;
+            max-height: 500px;
+            background: linear-gradient(135deg, var(--secondary), #00ffaa);
+            bottom: -20%;
+            right: -10%;
+            animation-delay: -5s;
+            animation-direction: alternate-reverse;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0.2));
+            -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1), rgba(0,0,0,0.2));
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            50% { transform: translate(5%, 10%) scale(1.1) rotate(90deg); }
+            100% { transform: translate(-5%, 5%) scale(0.9) rotate(180deg); }
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 5%;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(5,5,5,0.9), rgba(5,5,5,0));
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.02);
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 1rem 5%;
+            background: rgba(5, 5, 5, 0.8);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #fff, var(--text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.3s ease;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: inline-block;
+            box-shadow: 0 0 15px var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            background: var(--glass-bg);
+            padding: 10px 30px;
+            border-radius: 50px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--secondary);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .nav-links a:hover::after, .nav-links a.active::after {
+            opacity: 1;
+            bottom: -6px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-main);
+        }
+
+        .btn-modern {
+            padding: 10px 24px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.05);
+            color: white;
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn-modern:hover::before {
+            left: 100%;
+        }
+
+        .btn-modern:hover {
+            background: white;
+            color: black;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 100px 20px 50px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .badge {
+            padding: 8px 16px;
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            margin-bottom: 2rem;
+            color: var(--secondary);
+            animation: fadeInDown 1s ease forwards;
+            opacity: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.1);
+        }
+
+        .badge i {
+            width: 8px;
+            height: 8px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--secondary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 255, 255, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 255, 255, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 255, 255, 0); }
+        }
+
+        h1 {
+            font-size: clamp(3rem, 8vw, 6.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            max-width: 1100px;
+            animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.2s;
+            opacity: 0;
+            letter-spacing: -2px;
+        }
+
+        h1 span {
+            background: linear-gradient(to right, var(--text-main) 0%, var(--text-main) 30%, var(--secondary) 50%, var(--primary) 70%, var(--tertiary) 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 5s linear infinite;
+        }
+
+        p.subtitle {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            color: var(--text-muted);
+            max-width: 650px;
+            margin-bottom: 3.5rem;
+            line-height: 1.7;
+            animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.4s;
+            opacity: 0;
+            font-weight: 300;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1.5rem;
+            animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.6s;
+            opacity: 0;
+        }
+
+        .btn-primary {
+            padding: 16px 36px;
+            border-radius: 30px;
+            border: none;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: window;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            box-shadow: 0 10px 25px rgba(138, 43, 226, 0.3);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, var(--secondary), var(--tertiary));
+            z-index: -1;
+            transition: opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .btn-primary:hover::before {
+            opacity: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 255, 255, 0.4);
+            color: white;
+        }
+
+        .btn-primary svg {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-primary:hover svg {
+            transform: translateX(5px);
+        }
+
+        .btn-secondary {
+            padding: 16px 36px;
+            border-radius: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            background: var(--glass-bg);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.6);
+            transform: translateY(-5px);
+        }
+
+        /* Stats Section */
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            margin-top: 5rem;
+            padding: 2rem 4rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            animation: fadeInUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards 0.8s;
+            opacity: 0;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        /* Glass Cards Section */
+        .features {
+            padding: 5rem 5% 8rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .cards-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 2.5rem;
+            width: calc(33.333% - 1.5rem);
+            min-width: 300px;
+            max-width: 400px;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transform-style: preserve-3d;
+        }
+
+        .card-glow {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            filter: blur(40px);
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .glass-card:hover .card-glow {
+            opacity: 1;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6), 0 0 40px rgba(138, 43, 226, 0.1);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .card-icon-wrapper {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover .card-icon-wrapper {
+            background: linear-gradient(135deg, rgba(138, 43, 226, 0.2), rgba(0, 255, 255, 0.2));
+            border-color: rgba(255,255,255,0.2);
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .card-icon {
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: white;
+            transition: color 0.3s ease;
+        }
+
+        .glass-card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-bottom: 0;
+            line-height: 1.6;
+            transition: color 0.3s ease;
+        }
+
+        .glass-card:hover p {
+            color: #d0d0d0;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Mouse Follower */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease-out;
+        }
+
+        .cursor-glow {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(138,43,226,0.08) 0%, rgba(0,0,0,0) 60%);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 1;
+            mix-blend-mode: screen;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .nav-links {
+                display: none; /* In a real app, use a hamburger menu */
+            }
+            .glass-card {
+                width: calc(50% - 1rem);
+            }
+            .stats-container {
+                gap: 2rem;
+                padding: 1.5rem 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .glass-card {
+                width: 100%;
+            }
+            .cta-group {
+                flex-direction: column;
+                width: 100%;
+                max-width: 300px;
+            }
+            .stats-container {
+                flex-direction: column;
+                gap: 2rem;
+                width: 100%;
+            }
+            .cursor-dot, .cursor-outline, .cursor-glow {
+                display: none; /* Hide custom cursor on mobile */
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-outline" id="cursorOutline"></div>
+    <div class="cursor-glow" id="cursorGlow"></div>
+
+    <!-- Background Elements -->
+    <div class="grid-overlay"></div>
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="logo">
+            <span class="logo-icon"></span>
+            AETHER
+        </div>
+        <ul class="nav-links">
+            <li><a href="#home" class="active">Beranda</a></li>
+            <li><a href="#features">Keunggulan</a></li>
+            <li><a href="#showcase">Ekosistem</a></li>
+            <li><a href="#contact">Akses Dini</a></li>
+        </ul>
+        <a href="#" class="btn-modern">Masuk Portal</a>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="badge"><i></i> Paradigma UI/UX Generasi Selanjutnya</div>
+        <h1>Estetika Sempurna <br>Level <span>Dewa</span></h1>
+        <p class="subtitle">Bukan sekadar website, melainkan sebuah mahakarya digital. Menggabungkan performa kosmik, animasi fluid reaktif, dan desain glassmorphism yang membuat standar baru di alam semesta.</p>
+        
+        <div class="cta-group">
+            <a href="#features" class="btn-primary">
+                Jelajahi Dimensi
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                </svg>
+            </a>
+            <a href="#" class="btn-secondary">Lihat Manifesto</a>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number">99.9%</div>
+                <div class="stat-label">Tingkat Kepuasan</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">&infin;</div>
+                <div class="stat-label">Potensi Desain</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">0ms</div>
+                <div class="stat-label">Latensi Visual</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="section-header">
+            <h2>Arsitektur Keindahan</h2>
+            <p>Dibangun dengan ketelitian sub-piksel untuk memastikan pengalaman pengguna yang tak terlupakan oleh siapa pun.</p>
+        </div>
+        
+        <div class="cards-wrapper">
+            <div class="glass-card">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-icon-wrapper">
+                        <div class="card-icon">✧</div>
+                    </div>
+                    <h3>Holo-Glassmorphism</h3>
+                    <p>Evolusi dari efek kaca dengan kedalaman spasial yang menciptakan hierarki visual alami, membuat antarmuka terasa melayang di ruang hampa.</p>
+                </div>
+            </div>
+            
+            <div class="glass-card">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-icon-wrapper">
+                        <div class="card-icon">✦</div>
+                    </div>
+                    <h3>Animasi Kinetik</h3>
+                    <p>Setiap interaksi merespons dengan fisika nyata. Memberikan momentum, bobot, dan elastisitas matematis yang memuaskan insting sentuhan manusia.</p>
+                </div>
+            </div>
+            
+            <div class="glass-card">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-icon-wrapper">
+                        <div class="card-icon">✺</div>
+                    </div>
+                    <h3>Aura Tipografi</h3>
+                    <p>Teks bukan lagi statis. Susunan huruf dirancang untuk terbaca sempurna sekaligus memancarkan emosi melalui rendering sub-pixel yang dinamis.</p>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-icon-wrapper">
+                        <div class="card-icon">⟡</div>
+                    </div>
+                    <h3>Pencahayaan Volumetrik</h3>
+                    <p>Sistem gradien cerdas yang merespons posisi kursor, mensimulasikan sumber cahaya fisik untuk menyorot elemen UI paling penting secara instingtual.</p>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-icon-wrapper">
+                        <div class="card-icon">◈</div>
+                    </div>
+                    <h3>Performa Kuantum</h3>
+                    <p>Visual menakjubkan tanpa mengorbankan kecepatan. Dirender menggunakan akselerasi GPU murni untuk mencapai 120+ frame per detik yang konsisten.</p>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="card-glow"></div>
+                <div class="card-content">
+                    <div class="card-icon-wrapper">
+                        <div class="card-icon">◉</div>
+                    </div>
+                    <h3>Harmoni Responsif</h3>
+                    <p>Bentuk cairan yang beradaptasi sempurna di medium apa pun. Mulai dari layar holografis hingga perangkat seluler terkecil di saku Anda.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Custom Cursor Logic
+        const cursorDot = document.getElementById('cursorDot');
+        const cursorOutline = document.getElementById('cursorOutline');
+        const cursorGlow = document.getElementById('cursorGlow');
+        
+        // Hide cursor completely on touch devices
+        const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+        
+        if (!isTouchDevice) {
+            document.addEventListener('mousemove', (e) => {
+                const x = e.clientX;
+                const y = e.clientY;
+                
+                // Dot follows instantly
+                cursorDot.style.left = `${x}px`;
+                cursorDot.style.top = `${y}px`;
+                
+                // Outline follows with slight delay
+                cursorOutline.animate({
+                    left: `${x}px`,
+                    top: `${y}px`
+                }, { duration: 150, fill: "forwards" });
+
+                // Glow follows with easing
+                cursorGlow.animate({
+                    left: `${x}px`,
+                    top: `${y}px`
+                }, { duration: 800, fill: "forwards" });
+            });
+
+            // Hover effects on interactive elements
+            const interactables = document.querySelectorAll('a, button, .glass-card');
+            
+            interactables.forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.5)';
+                    cursorOutline.style.backgroundColor = 'rgba(255,255,255,0.1)';
+                    cursorOutline.style.borderColor = 'rgba(0,255,255,0.5)';
+                    cursorDot.style.opacity = '0';
+                });
+                
+                el.addEventListener('mouseleave', () => {
+                    cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+                    cursorOutline.style.backgroundColor = 'transparent';
+                    cursorOutline.style.borderColor = 'rgba(255,255,255,0.5)';
+                    cursorDot.style.opacity = '1';
+                });
+            });
+        }
+
+        // Advanced 3D Tilt Effect for Glass Cards
+        const cards = document.querySelectorAll('.glass-card');
+        
+        cards.forEach(card => {
+            const glow = card.querySelector('.card-glow');
+            
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Move glow effect
+                if(glow) {
+                    glow.style.left = `${x}px`;
+                    glow.style.top = `${y}px`;
+                    glow.style.transform = 'translate(-50%, -50%)';
+                }
+                
+                // 3D rotation logic
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                // Dampening factor for subtle rotation (values between 10-20 are good)
+                const rotateX = ((y - centerY) / centerY) * -8;
+                const rotateY = ((x - centerX) / centerX) * 8;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-15px) scale(1.02)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0) scale(1)';
+            });
+        });
+
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
+</body>
+</html>
